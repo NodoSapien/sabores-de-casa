@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+---
+
+<BaseLayout
+  title="Se fue de la mesa — Sabores de casa"
+  description="La página que buscas no existe en Sabores de casa."
+>
+  <SiteHeader current="recipe" />
+  <main class="recipe-page" transition:animate="fade">
+    <section class="container recipe">
+      <p class="eyebrow">Error 404</p>
+      <h1 class="recipe__title" style="margin-top: 1rem;">Esta página se fue de la mesa.</h1>
+      <p class="recipe__tagline">Pero el recetario sigue servido.</p>
+      <p style="margin-top: 2rem;">
+        <a class="recipe__back" href="/" style="margin: 0;">
+          <span aria-hidden="true">←</span> Volver a la mesa
+        </a>
+      </p>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>

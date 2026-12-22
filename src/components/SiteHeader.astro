@@ -1,0 +1,24 @@
+---
+interface Props {
+  current?: 'home' | 'credits' | 'recipe';
+}
+
+const { current = 'home' } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="site-header__inner container">
+    <a class="brand" href="/" aria-label="Sabores de casa — inicio">
+      <span class="brand__dot" aria-hidden="true"></span>
+      Sabores <em>de casa</em>
+    </a>
+    <nav class="site-nav" aria-label="Navegación principal">
+      {current === 'home' ? (
+        <a href="/#recetario">El recetario</a>
+      ) : (
+        <a href="/">Volver a la mesa</a>
+      )}
+      <a href="/creditos" aria-current={current === 'credits' ? 'page' : undefined}>Créditos</a>
+    </nav>
+  </div>
+</header>

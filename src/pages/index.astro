@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import RecetaCard from '../components/RecetaCard.astro';
+import Scene3D from '../components/Scene3D';
+import type { SceneItem } from '../types/scene';
+
+const recetas = (await getCollection('recetas')).sort((a, b) => a.data.order - b.data.order);
+
+const sceneItems: SceneItem[] = recetas.map((receta) => ({
+  slug: receta.id,
+  title: receta.data.title,
+  tagline: receta.data.tagline,
+  kind: receta.data.kind,
+  order: receta.data.order,
+  image: receta.data.image,
+  position: receta.data.position,
+}));
+
+const bebidas = recetas.filter((receta) => receta.data.kind === 'bebida').length;
+const platos = recetas.length - bebidas;
+---
+
+<BaseLayout
+  title="Sabores de casa — recetario venezolano para cocinar en México"
+  description="Un diario personal en diez recetas venezolanas: cinco bebidas y cinco platos de casa, con su historia y una guía para conseguir los ingredientes en México."
+>
+  <main transition:animate="fade">
+    <section class="scene-shell" aria-labelledby="scene-title">
+      <h1 id="scene-title" class="sr-only">
+        Sabores de casa: recetario venezolano para recorrer en 3D
+      </h1>
+
+      <div class="scene-hud scene-hud--top">
+        <a class="brand" href="/" aria-label="Sabores de casa — inicio">
+          <span class="brand__dot" aria-hidden="true"></span>
+          Sabores <em>de casa</em>
+        </a>
+        <nav class="scene-nav" aria-label="Navegación de la mesa">
+          <a href="#recetario" aria-label="Índice del recetario">Índice</a>
+          <button
+            type="button"
+            data-replay-intro
+            aria-label="Repetir bienvenida"
+            onclick="window.dispatchEvent(new Event('sabores:open-intro'))"
+          >
+            Bienvenida
+          </button>
+        </nav>
+      </div>
+
+      <Scene3D items={sceneItems} client:only="react" />
+
+      <p class="scene-hint">
+        <span class="scene-hint__dot" aria-hidden="true"></span>
+        Pasa el cursor por un plato y haz clic para leer su historia
+      </p>
+    </section>
+
+    <section class="recetario container" id="recetario" aria-labelledby="recetario-title">
+      <header class="recetario__head">
+        <div>
+          <p class="eyebrow">El recetario completo</p>
+          <h2 id="recetario-title" class="recetario__title">
+            Diez maneras de <em>decir casa.</em>
+          </h2>
+        </div>
+        <p class="recetario__lede">
+          {bebidas} bebidas y {platos} platos de casa, con la nota de por qué están aquí y una guía
+          para encontrar cada ingrediente en México. Elige cualquiera para leer su historia.
+        </p>
+      </header>
+
+      <div class="recetario__grid">
+        {recetas.map((receta) => <RecetaCard receta={receta} />)}
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

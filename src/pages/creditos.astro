@@ -1,0 +1,72 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { photoCreditsBySlug } from '../data/credits';
+
+const recetas = (await getCollection('recetas')).sort((a, b) => a.data.order - b.data.order);
+const credits = recetas.map((receta) => ({ receta, credit: photoCreditsBySlug[receta.id] }));
+---
+
+<BaseLayout
+  title="Créditos de fotos — Sabores de casa"
+  description="Autoría, licencia y origen de las fotos ilustrativas del recetario Sabores de casa."
+>
+  <SiteHeader current="credits" />
+
+  <main class="credits-page container" transition:animate="fade">
+    <header class="credits-page__head">
+      <p class="eyebrow">Créditos</p>
+      <h1>Las fotos y sus manos.</h1>
+      <p>
+        Las fotos de este recetario vienen de Wikimedia Commons bajo licencias Creative Commons o
+        dominio público, recortadas en formato 4:5 para las tarjetas. Varias son ilustrativas: no
+        son el plato exacto de la receta y se indican como tales. Si las cambias por fotos propias,
+        actualiza también esta lista y <code>CREDITS.md</code>.
+      </p>
+    </header>
+
+    <ul class="credits-list">
+      {
+        credits.map(({ receta, credit }) =>
+          credit ? (
+            <li class="credit">
+              <img
+                class="credit__thumb"
+                src={receta.data.image}
+                alt=""
+                width="84"
+                height="105"
+                loading="lazy"
+                decoding="async"
+              />
+              <div>
+                <p class="credit__title">
+                  <a href={`/recetas/${receta.id}`}>{receta.data.title}</a>
+                </p>
+                <p class="credit__meta">
+                  <a href={credit.source} target="_blank" rel="noopener noreferrer">
+                    {credit.file}
+                  </a>{' '}
+                  · {credit.author}
+                </p>
+                {credit.note && <p class="credit__note">{credit.note}</p>}
+              </div>
+              <a
+                class="credit__license"
+                href={credit.licenseUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {credit.license}
+              </a>
+            </li>
+          ) : null,
+        )
+      }
+    </ul>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

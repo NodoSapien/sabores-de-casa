@@ -1,0 +1,72 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource-variable/inter/index.css';
+import '../styles/global.css';
+import IntroGate from '../components/IntroGate';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+}
+
+const {
+  title,
+  description,
+  image = '/images/recetas/merengada-de-lechosa.webp',
+} = Astro.props;
+
+// `site` es opcional en astro.config.mjs: si no está definido, no emitimos
+// canonical/og:url con un origen local de build.
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null;
+const ogImage = Astro.site ? new URL(image, Astro.site) : null;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical.href} />}
+    <meta name="theme-color" content="#17100c" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_VE" />
+    <meta property="og:site_name" content="Sabores de casa" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical.href} />}
+    {ogImage && <meta property="og:image" content={ogImage.href} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Evita el parpadeo de la bienvenida en visitas repetidas. -->
+    <script is:inline>
+      try {
+        if (localStorage.getItem('sabores-intro-v1') === 'seen') {
+          document.documentElement.classList.add('intro-seen');
+        }
+      } catch (error) {
+        /* Sin localStorage: la bienvenida se muestra normal. */
+      }
+    </script>
+    <noscript>
+      <style>
+        .intro-gate {
+          display: none !important;
+        }
+      </style>
+    </noscript>
+
+    <ClientRouter />
+  </head>
+  <body>
+    <slot />
+    <IntroGate client:load transition:persist="intro-gate" />
+  </body>
+</html>

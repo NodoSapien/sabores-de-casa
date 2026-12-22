@@ -1,0 +1,37 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  receta: CollectionEntry<'recetas'>;
+}
+
+const { receta } = Astro.props;
+const { id } = receta;
+const { title, tagline, kind, order, image } = receta.data;
+const num = String(order).padStart(2, '0');
+const kindLabel = kind === 'bebida' ? 'Bebida' : 'Plato';
+---
+
+<article class="recipe-card">
+  <a class="recipe-card__frame" href={`/recetas/${id}`} aria-label={`${title} — ${kindLabel.toLowerCase()} ${num}`}>
+    <div class="recipe-card__img">
+      <img
+        src={image}
+        alt={`${title}`}
+        width="900"
+        height="1125"
+        loading="lazy"
+        decoding="async"
+        transition:name={`foto-${id}`}
+      />
+      <span class="recipe-card__num" aria-hidden="true">{num}</span>
+    </div>
+  </a>
+  <div class="recipe-card__meta">
+    <span class="recipe-card__kind">{kindLabel} · {num}</span>
+    <h3 class="recipe-card__title">
+      <a href={`/recetas/${id}`}>{title}</a>
+    </h3>
+    <p class="recipe-card__tagline">{tagline}</p>
+  </div>
+</article>

@@ -1,0 +1,151 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { photoCreditsBySlug } from '../../data/credits';
+import { renderInlineMarkdown } from '../../lib/inline';
+
+export async function getStaticPaths() {
+  const recetas = await getCollection('recetas');
+  return recetas.map((receta) => ({
+    params: { slug: receta.id },
+    props: { receta },
+  }));
+}
+
+const { receta } = Astro.props;
+const { Content } = await render(receta);
+const { title, tagline, kind, order, image, clave, note, sourcing } = receta.data;
+
+const recetas = (await getCollection('recetas')).sort((a, b) => a.data.order - b.data.order);
+const index = recetas.findIndex((item) => item.id === receta.id);
+const prev = index > 0 ? recetas[index - 1] : null;
+const next = index < recetas.length - 1 ? recetas[index + 1] : null;
+
+const credit = photoCreditsBySlug[receta.id];
+const num = String(order).padStart(2, '0');
+const kindLabel = kind === 'bebida' ? 'Bebida' : 'Plato';
+const total = String(recetas.length).padStart(2, '0');
+---
+
+<BaseLayout
+  title={`${title} — Sabores de casa`}
+  description={`${title}: ${tagline} Nota personal, guía para conseguir los ingredientes en México y preparación directa.`}
+  image={image}
+>
+  <SiteHeader current="recipe" />
+
+  <main class="recipe-page" transition:animate="fade">
+    <article class="recipe container">
+      <a class="recipe__back" href="/#recetario">
+        <span aria-hidden="true">←</span> Volver al recetario
+      </a>
+
+      <header class="recipe__head">
+        <p class="eyebrow">{kindLabel} · {num} / {total}</p>
+        <h1 class="recipe__title">{title}</h1>
+        <p class="recipe__tagline">{tagline}</p>
+      </header>
+
+      <div class="recipe__grid">
+        <aside class="recipe__photo">
+          <figure class="polaroid">
+            <img
+              src={image}
+              alt={`${title}`}
+              width="900"
+              height="1125"
+              transition:name={`foto-${receta.id}`}
+            />
+            {
+              credit && (
+                <figcaption>
+                  <span>
+                    Foto: {credit.author} ·{' '}
+                    <a href={credit.source} target="_blank" rel="noopener noreferrer">
+                      {credit.file}
+                    </a>{' '}
+                    ·{' '}
+                    <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer">
+                      {credit.license}
+                    </a>
+                  </span>
+                  <a href="/creditos">Créditos</a>
+                  <span class="polaroid__note">{credit.note}</span>
+                </figcaption>
+              )
+            }
+          </figure>
+        </aside>
+
+        <div class="recipe__body">
+          <section aria-labelledby="porque-esta-aqui">
+            <h2 class="recipe-block__title" id="porque-esta-aqui">Por qué está aquí</h2>
+            <p class="recipe-note" set:html={renderInlineMarkdown(note)} />
+          </section>
+
+          <section aria-labelledby="guia-de-ingredientes">
+            <h2 class="recipe-block__title" id="guia-de-ingredientes">
+              Guía de ingredientes <span>cómo conseguirlo en México</span>
+            </h2>
+            <ul class="sourcing">
+              {
+                sourcing.map((item) => (
+                  <li class="sourcing__row">
+                    <div>
+                      <span class="sourcing__label">En Venezuela</span>
+                      <span class="sourcing__ve">{item.veName}</span>
+                    </div>
+                    <span class="sourcing__arrow" aria-hidden="true">
+                      →
+                    </span>
+                    <div>
+                      <span class="sourcing__label">En México</span>
+                      <span class="sourcing__mx">{item.mxEquivalent}</span>
+                      {item.whereToFind && <p class="sourcing__where">{item.whereToFind}</p>}
+                    </div>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+
+          <section aria-labelledby="la-esencia">
+            <h2 class="recipe-block__title" id="la-esencia">La esencia</h2>
+            <blockquote class="clave" set:html={renderInlineMarkdown(clave)} />
+            <h3 class="recipe__step">Cómo se hace</h3>
+            <div class="prose">
+              <Content />
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <nav class="recipe-pager" aria-label="Otras recetas">
+        {
+          prev ? (
+            <a class="pager-link" href={`/recetas/${prev.id}`}>
+              <span class="pager-link__label">← Anterior</span>
+              <span class="pager-link__title">{prev.data.title}</span>
+            </a>
+          ) : (
+            <span class="pager-link pager-link--empty" aria-hidden="true" />
+          )
+        }
+        {
+          next ? (
+            <a class="pager-link pager-link--next" href={`/recetas/${next.id}`}>
+              <span class="pager-link__label">Siguiente →</span>
+              <span class="pager-link__title">{next.data.title}</span>
+            </a>
+          ) : (
+            <span class="pager-link pager-link--empty" aria-hidden="true" />
+          )
+        }
+      </nav>
+    </article>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
