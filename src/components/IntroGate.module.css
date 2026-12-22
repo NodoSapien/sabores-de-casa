@@ -63,9 +63,6 @@
 .inner > :nth-child(7) {
   animation-delay: 0.46s;
 }
-.inner > :nth-child(8) {
-  animation-delay: 0.54s;
-}
 
 .eyebrow {
   display: inline-flex;
@@ -84,26 +81,31 @@
 }
 
 .flagStage {
-  width: clamp(96px, 12vw, 132px);
-  margin-top: clamp(1.1rem, 2.8vh, 1.8rem);
-  margin-bottom: clamp(1.25rem, 3vh, 2rem);
-  perspective: 620px;
+  width: clamp(150px, 17vw, 208px);
+  margin-top: clamp(0.9rem, 2.4vh, 1.6rem);
+  margin-bottom: clamp(1rem, 2.6vh, 1.7rem);
+  perspective: 900px;
 }
 
 .flagSway {
-  overflow: hidden;
-  border-radius: 8px;
-  transform-origin: 0% 50%;
-  animation: flagSway 5.4s ease-in-out infinite;
-  box-shadow:
-    0 20px 34px -18px rgba(36, 23, 15, 0.6),
-    0 0 0 1px rgba(36, 23, 15, 0.14);
+  transform-origin: 28% 50%;
+  animation: flagSway 6.4s ease-in-out infinite;
+  filter:
+    drop-shadow(0 18px 20px rgba(36, 23, 15, 0.32))
+    drop-shadow(0 3px 4px rgba(36, 23, 15, 0.22));
   will-change: transform;
 }
 
 .flag {
   width: 100%;
   height: auto;
+  overflow: visible;
+}
+
+.flagSheen {
+  opacity: 0.85;
+  animation: flagSheen 7s ease-in-out infinite;
+  will-change: transform;
 }
 
 .title {
@@ -135,14 +137,6 @@
   text-wrap: pretty;
 }
 
-.signature {
-  margin-top: clamp(1rem, 2.4vh, 1.45rem);
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 460;
-  font-size: clamp(1.05rem, 1.8vw, 1.2rem);
-  color: var(--terracotta-deep);
-}
 
 .enter {
   display: inline-flex;
@@ -193,14 +187,14 @@
 
 .hint {
   margin-top: 0.9rem;
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   letter-spacing: 0.04em;
   color: var(--ink-mute);
 }
 
 .foot {
   margin-top: clamp(1.8rem, 5vh, 3rem);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -221,10 +215,27 @@
 @keyframes flagSway {
   0%,
   100% {
-    transform: rotateY(-9deg) rotateZ(-1.1deg) skewY(-1.2deg);
+    transform: rotateY(-8deg) rotateZ(-1.3deg) translateY(0);
   }
   50% {
-    transform: rotateY(10deg) rotateZ(1.1deg) skewY(1.3deg);
+    transform: rotateY(8deg) rotateZ(1.3deg) translateY(-3px);
+  }
+}
+
+@keyframes flagSheen {
+  0% {
+    transform: translateX(-90px) skewX(-18deg);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.8;
+  }
+  70% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateX(360px) skewX(-18deg);
+    opacity: 0;
   }
 }
 
@@ -242,6 +253,11 @@
   .flagSway {
     animation: none;
     transform: rotateZ(-1deg);
+  }
+
+  .flagSheen {
+    animation: none;
+    opacity: 0;
   }
 
   .inner > * {

@@ -21,10 +21,14 @@ function starPoints(cx: number, cy: number, outer: number, inner: number): strin
 // Ocho estrellas en arco dentro de la franja azul de la bandera.
 const FLAG_STARS = Array.from({ length: 8 }, (_, index) => {
   const angle = ((200 + index * 20) * Math.PI) / 180;
-  const cx = 90 + 19 * Math.cos(angle);
-  const cy = 85 + 19 * Math.sin(angle);
-  return starPoints(cx, cy, 2.7, 1.1);
+  const cx = 130 + 25 * Math.cos(angle);
+  const cy = 121 + 25 * Math.sin(angle);
+  return starPoints(cx, cy, 5.8, 2.4);
 });
+
+// Silueta ondeante de la tela (mismo path para el clip y para la sombra).
+const FLAG_CLOTH =
+  'M 12 22 C 50 12 86 20 124 16 C 160 12 196 22 238 14 C 246 20 250 34 248 50 C 246 68 238 84 242 102 C 246 120 244 140 236 152 C 198 162 162 150 124 156 C 88 162 50 156 22 148 C 14 142 10 130 12 116 C 16 98 8 82 12 64 C 14 48 8 34 12 22 Z';
 
 function readSeen(): boolean {
   try {
@@ -121,21 +125,54 @@ export default function IntroGate() {
 
         <div className={styles.flagStage} aria-hidden="true">
           <div className={styles.flagSway}>
-            <svg className={styles.flag} viewBox="0 0 180 120" role="presentation" focusable="false">
+            <svg className={styles.flag} viewBox="0 0 260 172" role="presentation" focusable="false">
               <defs>
-                <linearGradient id="intro-flag-sheen" x1="0" y1="0" x2="1" y2="1">
+                <clipPath id="intro-flag-cloth">
+                  <path d={FLAG_CLOTH} />
+                </clipPath>
+                <linearGradient id="intro-flag-folds" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#1a0c04" stopOpacity="0.26" />
+                  <stop offset="0.08" stopColor="#ffffff" stopOpacity="0.24" />
+                  <stop offset="0.17" stopColor="#ffffff" stopOpacity="0" />
+                  <stop offset="0.3" stopColor="#1a0c04" stopOpacity="0.14" />
+                  <stop offset="0.42" stopColor="#ffffff" stopOpacity="0.24" />
+                  <stop offset="0.53" stopColor="#ffffff" stopOpacity="0" />
+                  <stop offset="0.64" stopColor="#1a0c04" stopOpacity="0.16" />
+                  <stop offset="0.77" stopColor="#ffffff" stopOpacity="0.26" />
+                  <stop offset="0.87" stopColor="#ffffff" stopOpacity="0" />
+                  <stop offset="0.95" stopColor="#1a0c04" stopOpacity="0.16" />
+                  <stop offset="1" stopColor="#ffffff" stopOpacity="0.1" />
+                </linearGradient>
+                <linearGradient id="intro-flag-light" x1="0" y1="0" x2="0.25" y2="1">
                   <stop offset="0" stopColor="#ffffff" stopOpacity="0.3" />
-                  <stop offset="0.45" stopColor="#ffffff" stopOpacity="0" />
-                  <stop offset="1" stopColor="#000000" stopOpacity="0.14" />
+                  <stop offset="0.32" stopColor="#ffffff" stopOpacity="0.03" />
+                  <stop offset="0.72" stopColor="#1a0c04" stopOpacity="0.05" />
+                  <stop offset="1" stopColor="#1a0c04" stopOpacity="0.26" />
+                </linearGradient>
+                <linearGradient id="intro-flag-sheen" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+                  <stop offset="0.5" stopColor="#ffffff" stopOpacity="0.5" />
+                  <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              <rect width="180" height="60" fill="#ffcc00" />
-              <rect y="60" width="180" height="30" fill="#00247d" />
-              <rect y="90" width="180" height="30" fill="#cf142b" />
-              {FLAG_STARS.map((points, index) => (
-                <polygon key={index} points={points} fill="#ffffff" />
-              ))}
-              <rect width="180" height="120" fill="url(#intro-flag-sheen)" />
+              <g clipPath="url(#intro-flag-cloth)">
+                <rect x="0" y="0" width="260" height="86" fill="#ffcc00" />
+                <rect x="0" y="86" width="260" height="38" fill="#00247d" />
+                <rect x="0" y="124" width="260" height="56" fill="#cf142b" />
+                {FLAG_STARS.map((points, index) => (
+                  <polygon key={index} points={points} fill="#fffdf5" />
+                ))}
+                <rect x="0" y="0" width="260" height="172" fill="url(#intro-flag-folds)" />
+                <rect x="0" y="0" width="260" height="172" fill="url(#intro-flag-light)" />
+                <rect
+                  className={styles.flagSheen}
+                  x="0"
+                  y="-10"
+                  width="52"
+                  height="190"
+                  fill="url(#intro-flag-sheen)"
+                />
+              </g>
             </svg>
           </div>
         </div>
@@ -150,7 +187,6 @@ export default function IntroGate() {
           conseguir los ingredientes en México.
         </p>
 
-        <p className={styles.signature}>Feliz Navidad, Jean.</p>
 
         <button ref={buttonRef} type="button" className={styles.enter} onClick={handleEnter}>
           Pasar a la mesa
