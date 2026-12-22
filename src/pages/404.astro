@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import { withBase } from '../lib/url';
 ---
 
 <BaseLayout
@@ -15,7 +16,7 @@ import SiteFooter from '../components/SiteFooter.astro';
       <h1 class="recipe__title" style="margin-top: 1rem;">Esta página se fue de la mesa.</h1>
       <p class="recipe__tagline">Pero el recetario sigue servido.</p>
       <p style="margin-top: 2rem;">
-        <a class="recipe__back" href="/" style="margin: 0;">
+        <a class="recipe__back" href={withBase('/')} style="margin: 0;">
           <span aria-hidden="true">←</span> Volver a la mesa
         </a>
       </p>

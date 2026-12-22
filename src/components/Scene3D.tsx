@@ -13,8 +13,9 @@ import { navigate } from 'astro:transitions/client';
 import { CanvasTexture, MathUtils, SRGBColorSpace } from 'three';
 import type { Group, PerspectiveCamera } from 'three';
 import type { SceneItem } from '../types/scene';
+import { withBase } from '../lib/url';
 import { Flag3D } from './three/Flag3D';
-import { PolaroidCard } from './three/PolaroidCard';
+import { DishModel } from './three/dishes/DishModel';
 import './three/scene.css';
 
 type Scene3DProps = { items: SceneItem[] };
@@ -121,15 +122,8 @@ function Backdrop() {
 }
 
 function Table() {
-  const texture = useMemo(() => createWoodTexture(), []);
-  useEffect(() => () => texture?.dispose(), [texture]);
-
   return (
     <group position={[0, 0, 0]}>
-      <mesh position={[0, 0.78, 0]} receiveShadow>
-        <cylinderGeometry args={[5.2, 5.2, 0.2, 96]} />
-        <meshStandardMaterial map={texture ?? undefined} color="#8a6040" roughness={0.46} />
-      </mesh>
       <mesh position={[0, 0.59, 0]} castShadow>
         <cylinderGeometry args={[0.24, 0.42, 0.42, 32]} />
         <meshStandardMaterial color="#493021" roughness={0.65} />
@@ -142,20 +136,32 @@ function Table() {
   );
 }
 
+function Tabletop() {
+  const texture = useMemo(() => createWoodTexture(), []);
+  useEffect(() => () => texture?.dispose(), [texture]);
+
+  return (
+    <mesh position={[0, 0.78, 0]} receiveShadow>
+      <cylinderGeometry args={[4.5, 4.5, 0.2, 96]} />
+      <meshStandardMaterial map={texture ?? undefined} color="#8a6040" roughness={0.46} />
+    </mesh>
+  );
+}
+
 function LightsAndAtmosphere() {
   return (
     <>
       <color attach="background" args={[SCENE_BG]} />
       <fog attach="fog" args={[SCENE_BG, 14, 30]} />
-      <ambientLight intensity={1.05} color="#f4d5b1" />
-      <directionalLight position={[-4, 8, 7]} intensity={2.1} color="#ffe2c2" />
-      <directionalLight position={[2, 4, 9]} intensity={1.5} color="#fff1de" />
+      <ambientLight intensity={1.28} color="#f9e4ca" />
+      <directionalLight position={[-4, 8, 7]} intensity={2.55} color="#ffe7ce" />
+      <directionalLight position={[2, 4, 9]} intensity={1.8} color="#fff4e5" />
       <pointLight position={[4.5, 5, -2]} intensity={95} distance={16} color="#d58a54" />
       <spotLight
         position={[0, 8.5, 2.5]}
         angle={0.7}
         penumbra={0.85}
-        intensity={110}
+        intensity={118}
         distance={18}
         color="#ffd2a0"
       />
@@ -168,13 +174,13 @@ function CameraSetup({ mobile }: { mobile: boolean }) {
 
   useEffect(() => {
     if (mobile) {
-      camera.position.set(0, 2.35, 10.6);
-      camera.fov = 40;
-      camera.lookAt(0, 1.92, 0);
+      camera.position.set(0, 3.2, 8.8);
+      camera.fov = 37;
+      camera.lookAt(0, 1.25, 0);
     } else {
-      camera.position.set(0, 3.25, 9.7);
-      camera.fov = 38;
-      camera.lookAt(0, 2.75, 0);
+      camera.position.set(-2.35, 6.25, 8.35);
+      camera.fov = 39;
+      camera.lookAt(0, 1.78, 0);
     }
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
@@ -183,7 +189,7 @@ function CameraSetup({ mobile }: { mobile: boolean }) {
   return null;
 }
 
-function DesktopCards({
+function DesktopDishes({
   items,
   reducedMotion,
   onHover,
@@ -194,34 +200,29 @@ function DesktopCards({
   onHover: (item: SceneItem | null) => void;
   onNavigate: (item: SceneItem) => void;
 }) {
-  const centerX = useMemo(
-    () => items.reduce((sum, item) => sum + item.position[0], 0) / Math.max(items.length, 1),
-    [items],
-  );
-  const spread = useMemo(
-    () => Math.max(...items.map((item) => Math.abs(item.position[0] - centerX)), 1),
-    [items, centerX],
-  );
-
   return (
-    <group>
-      {items.map((item) => (
-        <PolaroidCard
+    <>{items.slice().sort((a, b) => a.order - b.order).map((item, index) => {
+      const angle = (index / Math.max(items.length, 1)) * Math.PI * 2 + Math.PI / Math.max(items.length, 1);
+      const drink = item.kind === 'bebida';
+      const radius = drink ? 2.68 : 2.58;
+      const scale = drink ? 1 : 0.9;
+      return (
+        <DishModel
           key={item.slug}
           item={item}
-          position={item.position}
-          rotation={[-0.05, -((item.position[0] - centerX) / spread) * 0.17, 0]}
+          position={[Math.sin(angle) * radius, 0.89, Math.cos(angle) * radius]}
+          scale={scale}
           reducedMotion={reducedMotion}
           onHover={() => onHover(item)}
           onLeave={() => onHover(null)}
           onClick={() => onNavigate(item)}
         />
-      ))}
-    </group>
+      );
+    })}</>
   );
 }
 
-function MobileCards({
+function MobileDishes({
   items,
   activeIndex,
   rotation,
@@ -239,7 +240,7 @@ function MobileCards({
   const groupRef = useRef<Group>(null);
   const { size } = useThree();
   const aspect = size.width / Math.max(size.height, 1);
-  const radius = MathUtils.clamp(1.5 + aspect * 2.4, 2.45, 2.85);
+  const radius = MathUtils.clamp(1.85 + aspect * 1.9, 2.45, 2.75);
   const step = (Math.PI * 2) / Math.max(items.length, 1);
 
   useFrame((_, delta) => {
@@ -258,11 +259,11 @@ function MobileCards({
         const angle = index * step;
         const isActive = index === activeIndex;
         return (
-          <PolaroidCard
+          <DishModel
             key={item.slug}
             item={item}
-            position={[Math.sin(angle) * radius, 1.98, Math.cos(angle) * radius]}
-            rotation={[-0.035, angle, 0]}
+            position={[Math.sin(angle) * radius, 0.89, Math.cos(angle) * radius]}
+            mobile
             active={isActive}
             reducedMotion={reducedMotion}
             onClick={() => onChoose(index)}
@@ -273,12 +274,51 @@ function MobileCards({
   );
 }
 
+function RotatingDesktopTable({
+  items,
+  reducedMotion,
+  rotation,
+  dragging,
+  paused,
+  onHover,
+  onNavigate,
+}: {
+  items: SceneItem[];
+  reducedMotion: boolean;
+  rotation: MutableValue<number>;
+  dragging: MutableValue<boolean>;
+  paused: boolean;
+  onHover: (item: SceneItem | null) => void;
+  onNavigate: (item: SceneItem) => void;
+}) {
+  const group = useRef<Group>(null);
+  useFrame((_, delta) => {
+    if (!group.current) return;
+    if (!reducedMotion && !paused && !dragging.current) rotation.current += delta * 0.16;
+    group.current.rotation.y = rotation.current;
+  });
+  return (
+    <group ref={group}>
+      <Tabletop />
+      <DesktopDishes
+        items={items}
+        reducedMotion={reducedMotion}
+        onHover={onHover}
+        onNavigate={onNavigate}
+      />
+    </group>
+  );
+}
+
 function SceneContents({
   items,
   mobile,
   activeIndex,
   rotation,
   dragging,
+  desktopRotation,
+  desktopDragging,
+  rotationPaused,
   reducedMotion,
   onChoose,
   onHover,
@@ -289,15 +329,14 @@ function SceneContents({
   activeIndex: number;
   rotation: MutableValue<number>;
   dragging: MutableValue<boolean>;
+  desktopRotation: MutableValue<number>;
+  desktopDragging: MutableValue<boolean>;
+  rotationPaused: boolean;
   reducedMotion: boolean;
   onChoose: (index: number) => void;
   onHover: (item: SceneItem | null) => void;
   onNavigate: (item: SceneItem) => void;
 }) {
-  const { size } = useThree();
-  const aspect = size.width / Math.max(size.height, 1);
-  const desktopScale = MathUtils.clamp(aspect / 1.62, 0.5, 1);
-
   return (
     <>
       <LightsAndAtmosphere />
@@ -308,7 +347,7 @@ function SceneContents({
         key={mobile ? 'shadows-mobile' : 'shadows-desktop'}
         position={[0, 0.885, 0]}
         opacity={0.38}
-        scale={10.5}
+        scale={9}
         blur={2.8}
         far={5}
         resolution={512}
@@ -317,11 +356,12 @@ function SceneContents({
       />
       {mobile ? (
         <>
-          <group position={[-1.08, 0.9, 0.2]} rotation={[0, -0.06, 0]} scale={1.14}>
+          <group position={[0, 0.88, 0]} rotation={[0, -0.06, 0]} scale={[0.36, 0.66, 0.36]}>
             <Flag3D reducedMotion={reducedMotion} />
           </group>
+          <Tabletop />
           <Suspense fallback={null}>
-            <MobileCards
+            <MobileDishes
               items={items}
               activeIndex={activeIndex}
               rotation={rotation}
@@ -332,19 +372,22 @@ function SceneContents({
           </Suspense>
         </>
       ) : (
-        <group scale={desktopScale}>
-          <group position={[3.86, 0.9, -1.0]} rotation={[0, -0.22, 0]} scale={0.78}>
+        <>
+          <group position={[0, 0.88, 0]} rotation={[0, -0.34, 0]} scale={0.68}>
             <Flag3D reducedMotion={reducedMotion} />
           </group>
           <Suspense fallback={null}>
-            <DesktopCards
+            <RotatingDesktopTable
               items={items}
               reducedMotion={reducedMotion}
+              rotation={desktopRotation}
+              dragging={desktopDragging}
+              paused={rotationPaused}
               onHover={onHover}
               onNavigate={onNavigate}
             />
           </Suspense>
-        </group>
+        </>
       )}
     </>
   );
@@ -357,6 +400,9 @@ export default function Scene3D({ items }: Scene3DProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [hoveredItem, setHoveredItem] = useState<SceneItem | null>(null);
   const rotation = useRef(0);
+  const desktopRotation = useRef(0);
+  const isDesktopDragging = useRef(false);
+  const desktopDrag = useRef({ active: false, startX: 0, startRotation: 0, moved: false });
   const isDragging = useRef(false);
   const hoverTimer = useRef<number | null>(null);
   const drag = useRef({ active: false, startX: 0, startRotation: 0, moved: false });
@@ -385,8 +431,16 @@ export default function Scene3D({ items }: Scene3DProps) {
   }, [items.length, mobile]);
 
   const navigateTo = useCallback((item: SceneItem) => {
-    void navigate(`/recetas/${item.slug}`);
+    void navigate(withBase(`/recetas/${item.slug}/`));
   }, []);
+
+  const navigateDesktop = useCallback((item: SceneItem) => {
+    if (desktopDrag.current.moved) {
+      desktopDrag.current.moved = false;
+      return;
+    }
+    navigateTo(item);
+  }, [navigateTo]);
 
   const setHovered = useCallback((item: SceneItem | null) => {
     if (hoverTimer.current !== null) window.clearTimeout(hoverTimer.current);
@@ -414,7 +468,18 @@ export default function Scene3D({ items }: Scene3DProps) {
   );
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!mobile || (event.target as HTMLElement).closest('.scene3d-overlay')) return;
+    if ((event.target as HTMLElement).closest('.scene3d-overlay')) return;
+    if (!mobile) {
+      desktopDrag.current = {
+        active: true,
+        startX: event.clientX,
+        startRotation: desktopRotation.current,
+        moved: false,
+      };
+      isDesktopDragging.current = true;
+      event.currentTarget.querySelector('canvas')?.setPointerCapture(event.pointerId);
+      return;
+    }
     drag.current = {
       active: true,
       startX: event.clientX,
@@ -425,6 +490,12 @@ export default function Scene3D({ items }: Scene3DProps) {
   };
 
   const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!mobile && desktopDrag.current.active) {
+      const delta = event.clientX - desktopDrag.current.startX;
+      if (Math.abs(delta) > 6) desktopDrag.current.moved = true;
+      if (desktopDrag.current.moved) desktopRotation.current = desktopDrag.current.startRotation + delta * 0.008;
+      return;
+    }
     if (!drag.current.active || !mobile) return;
     const delta = event.clientX - drag.current.startX;
     if (Math.abs(delta) > 6) drag.current.moved = true;
@@ -432,6 +503,16 @@ export default function Scene3D({ items }: Scene3DProps) {
   };
 
   const onPointerUp = () => {
+    if (!mobile && desktopDrag.current.active) {
+      desktopDrag.current.active = false;
+      isDesktopDragging.current = false;
+      if (desktopDrag.current.moved) {
+        window.setTimeout(() => {
+          desktopDrag.current.moved = false;
+        }, 150);
+      }
+      return;
+    }
     if (!drag.current.active || !mobile) return;
     drag.current.active = false;
     isDragging.current = false;
@@ -470,10 +551,13 @@ export default function Scene3D({ items }: Scene3DProps) {
           activeIndex={activeIndex}
           rotation={rotation}
           dragging={isDragging}
+          desktopRotation={desktopRotation}
+          desktopDragging={isDesktopDragging}
+          rotationPaused={hoveredItem !== null}
           reducedMotion={reducedMotion}
           onChoose={selectCard}
           onHover={setHovered}
-          onNavigate={navigateTo}
+          onNavigate={navigateDesktop}
         />
       </Canvas>
 
@@ -491,12 +575,12 @@ export default function Scene3D({ items }: Scene3DProps) {
             <button type="button" aria-label="Receta anterior" onClick={previous}>
               ‹
             </button>
-            <a href={`/recetas/${activeItem.slug}`}>Leer la receta →</a>
+            <a href={withBase(`/recetas/${activeItem.slug}/`)}>Leer la receta →</a>
             <button type="button" aria-label="Siguiente receta" onClick={next}>
               ›
             </button>
           </div>
-          <p className="scene3d-hint">Desliza para girar · Toca la tarjeta del frente</p>
+          <p className="scene3d-hint">Desliza para girar · Toca el plato del frente</p>
         </div>
       ) : hoveredItem && !mobile ? (
         <button

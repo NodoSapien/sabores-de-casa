@@ -113,7 +113,7 @@
   flex-direction: column;
   gap: 0.05em;
   font-family: var(--serif);
-  font-size: clamp(2.35rem, 6.4vw, 4.5rem);
+  font-size: clamp(2.2rem, 5.4vw, 3.7rem);
   font-weight: 520;
   font-variation-settings: 'opsz' 144;
   line-height: 1.02;

@@ -55,11 +55,11 @@ function createFlagTexture() {
   const blueTop = yellowHeight;
   const redTop = yellowHeight + blueHeight;
 
-  context.fillStyle = '#ffcf19';
+  context.fillStyle = '#ffd21a';
   context.fillRect(0, 0, width, yellowHeight);
-  context.fillStyle = '#0750a2';
+  context.fillStyle = '#0b4fa8';
   context.fillRect(0, blueTop, width, blueHeight);
-  context.fillStyle = '#d31f36';
+  context.fillStyle = '#d51f39';
   context.fillRect(0, redTop, width, height - redTop);
 
   // Fine, low-contrast threads give the painted colors a woven surface.
@@ -216,11 +216,12 @@ export function Flag3D({ position = [0, 0, 0], reducedMotion = false }: Flag3DPr
         color: '#ffffff',
         roughness: 0.76,
         metalness: 0,
-        sheen: 0.72,
-        sheenColor: '#fff2d7',
-        sheenRoughness: 0.78,
-        specularIntensity: 0.34,
-        clearcoat: 0.06,
+        sheen: 0.42,
+        sheenColor: '#ffeccb',
+        sheenRoughness: 0.8,
+        specularIntensity: 0.3,
+        clearcoat: 0.05,
+        toneMapped: false,
         side: DoubleSide,
       }),
     [texture],

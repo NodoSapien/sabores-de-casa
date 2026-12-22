@@ -5,6 +5,7 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import { photoCreditsBySlug } from '../../data/credits';
 import { renderInlineMarkdown } from '../../lib/inline';
+import { withBase } from '../../lib/url';
 
 export async function getStaticPaths() {
   const recetas = await getCollection('recetas');
@@ -38,7 +39,7 @@ const total = String(recetas.length).padStart(2, '0');
 
   <main class="recipe-page" transition:animate="fade">
     <article class="recipe container">
-      <a class="recipe__back" href="/#recetario">
+      <a class="recipe__back" href={withBase('/#recetario')}>
         <span aria-hidden="true">←</span> Volver al recetario
       </a>
 
@@ -52,7 +53,7 @@ const total = String(recetas.length).padStart(2, '0');
         <aside class="recipe__photo">
           <figure class="polaroid">
             <img
-              src={image}
+              src={withBase(image)}
               alt={`${title}`}
               width="900"
               height="1125"
@@ -83,7 +84,7 @@ const total = String(recetas.length).padStart(2, '0');
                       )
                     }
                   </span>
-                  <a href="/creditos">Créditos</a>
+                  <a href={withBase('/creditos/')}>Créditos</a>
                   {credit.note && <span class="polaroid__note">{credit.note}</span>}
                 </figcaption>
               )
@@ -137,7 +138,7 @@ const total = String(recetas.length).padStart(2, '0');
       <nav class="recipe-pager" aria-label="Otras recetas">
         {
           prev ? (
-            <a class="pager-link" href={`/recetas/${prev.id}`}>
+            <a class="pager-link" href={withBase(`/recetas/${prev.id}/`)}>
               <span class="pager-link__label">← Anterior</span>
               <span class="pager-link__title">{prev.data.title}</span>
             </a>
@@ -147,7 +148,7 @@ const total = String(recetas.length).padStart(2, '0');
         }
         {
           next ? (
-            <a class="pager-link pager-link--next" href={`/recetas/${next.id}`}>
+            <a class="pager-link pager-link--next" href={withBase(`/recetas/${next.id}/`)}>
               <span class="pager-link__label">Siguiente →</span>
               <span class="pager-link__title">{next.data.title}</span>
             </a>

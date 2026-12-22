@@ -5,6 +5,7 @@ import '@fontsource-variable/fraunces/opsz-italic.css';
 import '@fontsource-variable/inter/index.css';
 import '../styles/global.css';
 import IntroGate from '../components/IntroGate';
+import { withBase } from '../lib/url';
 
 interface Props {
   title: string;
@@ -21,7 +22,7 @@ const {
 // `site` es opcional en astro.config.mjs: si no está definido, no emitimos
 // canonical/og:url con un origen local de build.
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null;
-const ogImage = Astro.site ? new URL(image, Astro.site) : null;
+const ogImage = Astro.site ? new URL(withBase(image), Astro.site) : null;
 ---
 
 <!doctype html>
@@ -34,7 +35,7 @@ const ogImage = Astro.site ? new URL(image, Astro.site) : null;
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical.href} />}
     <meta name="theme-color" content="#17100c" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_VE" />

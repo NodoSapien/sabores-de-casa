@@ -6,7 +6,8 @@ import mdx from '@astrojs/mdx';
 
 // https://astro.build/config
 export default defineConfig({
-  // Al desplegar, define aquí el origen público para canonical y Open Graph:
-  // site: 'https://tu-dominio.example',
+  // GitHub Pages (sitio de proyecto): https://nodosapien.github.io/sabores-de-casa/
+  site: 'https://nodosapien.github.io',
+  base: '/sabores-de-casa',
   integrations: [react(), mdx()],
 });

@@ -5,6 +5,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import RecetaCard from '../components/RecetaCard.astro';
 import Scene3D from '../components/Scene3D';
 import type { SceneItem } from '../types/scene';
+import { withBase } from '../lib/url';
 
 const recetas = (await getCollection('recetas')).sort((a, b) => a.data.order - b.data.order);
 
@@ -33,7 +34,7 @@ const platos = recetas.length - bebidas;
       </h1>
 
       <div class="scene-hud scene-hud--top">
-        <a class="brand" href="/" aria-label="Sabores de casa — inicio">
+        <a class="brand" href={withBase('/')} aria-label="Sabores de casa — inicio">
           <span class="brand__dot" aria-hidden="true"></span>
           Sabores <em>de casa</em>
         </a>
@@ -54,7 +55,7 @@ const platos = recetas.length - bebidas;
 
       <p class="scene-hint">
         <span class="scene-hint__dot" aria-hidden="true"></span>
-        Pasa el cursor por un plato y haz clic para leer su historia
+        Arrastra para girar la mesa · Pasa el cursor por un plato y haz clic para leer su historia
       </p>
     </section>
 

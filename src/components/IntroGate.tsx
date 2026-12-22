@@ -178,13 +178,13 @@ export default function IntroGate() {
         </div>
 
         <h1 id="intro-title" className={styles.title}>
-          <span>Que me conozcas</span>
-          <em>a través de lo que como.</em>
+          <span>Para cuando quieras probar</span>
+          <em>algo nuevo en la cocina.</em>
         </h1>
 
         <p id="intro-desc" className={styles.lede}>
-          Diez recetas de casa —cinco bebidas y cinco platos— con su historia y una guía para
-          conseguir los ingredientes en México.
+          10 de mis favoritos de Venezuela (5 bebidas y 5 platos), con una guía rápida de cómo
+          conseguir los ingredientes allá en México.
         </p>
 
 

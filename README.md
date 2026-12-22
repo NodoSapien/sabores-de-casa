@@ -11,7 +11,7 @@ Content Collections validadas con Zod.
 
 ```bash
 npm install
-npm run dev       # http://localhost:4321
+npm run dev       # http://localhost:4321/sabores-de-casa/
 npm run build     # genera dist/ estático
 npm run preview   # sirve dist/
 npm run check     # astro check (tipos y contenido)
@@ -26,7 +26,7 @@ Requiere Node `>= 22.23.4` (ver `package.json`).
 | [Astro 7](https://astro.build/) | Sitio estático, Content Collections, View Transitions (`<ClientRouter />`) |
 | [@astrojs/react](https://docs.astro.build/en/guides/integrations-guide/react/) | Islas de React para la intro y la escena |
 | [@astrojs/mdx](https://docs.astro.build/en/guides/integrations-guide/mdx/) | Soporte por si se quiere pasar alguna receta a `.mdx` |
-| [React Three Fiber](https://r3f.docs.pmnd.rs/) + [drei](https://drei.docs.pmnd.rs/) + three | Escena 3D, bandera ondeando, tarjetas polaroid |
+| [React Three Fiber](https://r3f.docs.pmnd.rs/) + [drei](https://drei.docs.pmnd.rs/) + three | Escena 3D, modelos de los platos, mesa giratoria y bandera ondeando |
 | [Fontsource](https://fontsource.org/) | Fuentes autoalojadas: Fraunces y Inter (sin CDN en runtime) |
 | Zod (`astro/zod`) | Validación del frontmatter de las 10 recetas |
 
@@ -54,7 +54,7 @@ src/
 │   ├── Scene3D.tsx            # Isla R3F: canvas, layout desktop/móvil, overlay
 │   ├── SiteHeader.astro
 │   ├── SiteFooter.astro
-│   └── three/                 # Flag3D, PolaroidCard, mesa, layout y estilos de la escena
+│   └── three/                 # Flag3D, dishes/DishModel, mesa, layout y estilos de la escena
 ├── data/
 │   └── credits.ts             # Créditos de fotos (usado por /creditos y la receta)
 ├── layouts/
@@ -73,7 +73,11 @@ src/
 public/
 ├── favicon.svg
 ├── favicon.ico
-└── images/recetas/*.webp      # 10 fotos 900×1125 (4:5)
+└── images/recetas/
+    ├── *.webp                 # 10 fotos 900×1125 (4:5)
+    └── tex/*.webp             # Texturas derivadas de las fotos (generadas)
+scripts/
+└── build-dish-textures.mjs    # Recorta texturas reales de las fotos para los modelos 3D
 odd/ ...                       # no forma parte del repo; ver documentación de proceso
 CREDITS.md                     # Atribución de fotos (espejo de src/data/credits.ts)
 ```
@@ -94,29 +98,44 @@ CREDITS.md                     # Atribución de fotos (espejo de src/data/credit
   `prefers-reduced-motion`). La paleta de la interfaz es papel/café/terracota: **la bandera nunca
   se usa como paleta de la UI**.
 
-### 2. Escenario 3D (ruta híbrida)
+### 2. Escenario 3D (mesa giratoria con modelos)
 
 - **Desktop** (aspecto del canvas `>= 1.4`): `<Canvas>` R3F con fondo noche cálida, halo cálido
-  procedural, mesa redonda de madera y las 10 tarjetas polaroid en dos filas de 5 (bebidas arriba,
-  platos abajo) más la bandera sobre la mesa a la derecha. Cada tarjeta toma su posición de
-  `position` en el frontmatter, tiene una `CanvasTexture` dibujada en runtime (marco crema, foto
-  4:5, número, tipo y título) y reacciona al hover con elevación, cursor pointer y un overlay DOM
-  inferior con título, tagline y «Leer la receta →». Al hacer clic navega con
-  `navigate('/recetas/[slug]')` de `astro:transitions/client`, así que la transición la gestiona
-  `<ClientRouter />`. La escena se escala según el aspecto para que todo quepa sin recortes.
-- **Móvil / tablet / retrato** (aspecto `< 1.4`): carrusel en anillo con arrastre horizontal y
-  snap; la tarjeta del frente se agranda y las laterales giran. Overlay DOM con título, tagline,
-  flechas anterior/siguiente, teclado ←/→ y «Leer la receta». Tocar una tarjeta lateral la gira al
-  frente; tocar la del frente navega a la receta.
-- **Bandera de Venezuela (`src/components/three/Flag3D.tsx`)**: objeto real en la escena — asta y
-  base de latón, tela subdividida con textura procedural (franjas y 8 estrellas) que ondea
-  desplazando vértices y recalculando normales en `useFrame`. Respeta `prefers-reduced-motion`.
-- **Ruta híbrida**: las tarjetas usan fotos reales; el campo `model3d` ya existe (opcional) en el
-  schema y en el contenido por si más adelante se generan `.glb` de los platos (Tripo3D/Meshy +
-  `gltf-transform` con Draco + WebP) y se quieren intercambiar las polaroids por modelos.
+  procedural y una mesa redonda de madera vista en ángulo 3/4. La mesa gira como plato giratorio
+  (auto-rotación lenta y continua; se pausa al pasar el cursor sobre un plato o al arrastrar) y
+  lleva encima los **10 modelos 3D de los platos** en anillo, más la **bandera de Venezuela en el
+  centro** sobre el eje de giro. Arrastrar horizontalmente sobre el lienzo hace girar la mesa.
+  Cada plato reacciona al hover con elevación y escala amortiguadas, cursor pointer y el overlay
+  inferior con título, tagline y «Leer la receta →»; al hacer clic navega con
+  `navigate('/recetas/[slug]')` de `astro:transitions/client` (View Transitions). Un arrastre no
+  dispara la navegación.
+- **Móvil / tablet / retrato** (aspecto `< 1.4`): cambia el layout a un carrusel en anillo con
+  arrastre horizontal y snap; el plato del frente se agranda y los laterales giran. Overlay DOM
+  con título, tagline, flechas anterior/siguiente, teclado ←/→ y «Leer la receta». Tocar un plato
+  lateral lo gira al frente; tocar el del frente navega a la receta. La cámara móvil es propia y
+  no usa el encuadre de escritorio.
+- **Modelos de los platos (`src/components/three/dishes/DishModel.tsx`)**: 10 piezas procedurales
+  (R3F/three) con la vajilla y el montaje de cada foto: botella de Ponche Crema con etiqueta,
+  medallón y tapa reales; vasos plásticos de vitamina, papelón y chicha con pitillo, hielo, limón
+  y canela; copa sin tallo de merengada con papaya en palillo azul; plato de bollos con mantequilla
+  y manto de queso rallado; torta de auyama con superficie caramelizada brillante y miga; tajadas
+  sobre plato de peltre y mantel tejido; cachapa en budare; y arepitas dulces abiertas con queso.
+  Las **texturas** (etiqueta, medallón, tapa, superficies de torta, cachapa, arepa, queso, tejido,
+  superficies de las bebidas) se extraen de las fotos reales con
+  `node scripts/build-dish-textures.mjs` y se guardan en `public/images/recetas/tex/`. Los hilos
+  de queso y las especias usan instancias (`InstancedMesh`).
+- **Bandera de Venezuela (`src/components/three/Flag3D.tsx`)**: objeto real en el centro de la
+  mesa — base y asta de latón, tela subdividida (88×58) con textura procedural de alta resolución
+  (franjas, 8 estrellas en arco, trama y costuras) que ondea desplazando vértices y recalculando
+  normales en `useFrame`, con colores vivos (`toneMapped: false`). Respeta
+  `prefers-reduced-motion` (ondeo congelado, sin auto-rotación de la mesa; el arrastre manual
+  sigue disponible).
+- **Ruta híbrida y `model3d`**: la escena usa modelos procedurales con texturas derivadas de las
+  fotos; el campo opcional `model3d` sigue en el schema por si se prefiere intercambiar algún
+  plato por un `.glb`.
 - **Accesibilidad y SEO**: la escena es `client:only="react"`, por eso debajo hay un índice HTML
-  completo con las 10 recetas enlazadas (también útil en móvil y sin WebGL). El hover de la
-  tarjeta se refleja en un overlay DOM legible.
+  completo con las 10 recetas enlazadas (también útil en móvil y sin WebGL). El hover del plato
+  se refleja en un overlay DOM legible.
 
 ### 3. Vista de receta (`/recetas/[slug]`)
 
@@ -143,8 +162,8 @@ tagline: "El brindis de diciembre, servido bien frío." # frase corta para el ho
 kind: "bebida"                               # "bebida" | "comida"
 order: 1                                     # entero 1..10 (define orden y numeración)
 image: "/images/recetas/ponche-crema.webp"   # ruta pública; ideal 900×1125 (4:5)
-model3d: "/models/ponche-crema.glb"          # opcional, reservado para modelos .glb
-position: [-4.11, 4.2, -0.3]                 # [x, y, z] en la escena desktop
+model3d: "/models/ponche-crema.glb"          # opcional, reservado (hoy los modelos son procedurales)
+position: [-4.11, 4.2, -0.3]                 # [x, y, z] heredado de la cuadrícula anterior (la escena usa el anillo)
 clave: "Ron añejo oscuro..."                 # la Clave de la receta
 note: "Más espeso que el *rompope*..."       # Por qué está aquí (acepta **fuerte** y *cursiva*)
 sourcing:
@@ -160,10 +179,10 @@ La guía de ingredientes solo lista lo que cambia de nombre o necesita una pista
 vende el piloncillo en cono, que la Harina P.A.N. está en Walmart o Chedraui, que no sirve Maseca,
 etc.); `whereToFind` es opcional y no se rellena con obviedades tipo «pasillo de lácteos».
 
-El schema está en `src/content.config.ts`. Las posiciones actuales colocan las 10 tarjetas en dos
-filas de 5 sobre la mesa: bebidas arriba (`y` ≈ 4.2, `z` ≈ −0.3 a −0.6) y platos abajo (`y` ≈ 2.0,
-`z` ≈ 0.3 a 0.6), con `x` de −4.11 a 2.61; la bandera ocupa el lado derecho de la mesa. La vista
-móvil ignora `position` y usa el carrusel en anillo.
+El schema está en `src/content.config.ts`. En escritorio los 10 platos se reparten en un anillo
+alrededor de la bandera (radio ≈ 2.6, ordenados por `order`) y la vista móvil usa su propio
+carrusel en anillo; `position` se conserva en el frontmatter como dato heredado del layout
+anterior en cuadrícula.
 
 ### Fotos
 
@@ -175,14 +194,19 @@ móvil ignora `position` y usa el carrusel en anillo.
   mercado, merengada de lechosa, bollos con leche y queso y arepitas dulces con anís), una foto
   atribuida a [Bizcochos y Sancochos](https://www.bizcochosysancochos.com/2025/10/torta-auyama-venezolana.html)
   para la torta de auyama, y fotos de Wikimedia Commons para el resto. Ver [CREDITS.md](./CREDITS.md).
+- Las texturas de los modelos 3D (`public/images/recetas/tex/`) son recortes de esas mismas fotos
+  y se regeneran con `node scripts/build-dish-textures.mjs`; si cambias una foto, vuelve a ejecutar
+  el script para actualizar sus texturas.
 
 ## Decisiones tomadas del brief
 
 - **Página dedicada vs modal**: se implementó la página dedicada `/recetas/[slug]` con Astro View
   Transitions (lo que ya planteaba la arquitectura y el árbol de archivos). La escena se remonta al
   volver a la mesa y la intro no reaparece.
-- **Modelos `.glb` vs tarjetas 3D**: se arrancó por la ruta híbrida (escenario 3D real + tarjetas
-  polaroid con fotos) y se dejó `model3d` opcional en el schema para migrar después.
+- **Modelos 3D vs tarjetas**: las tarjetas polaroid se sustituyeron por 10 modelos 3D procedurales
+  de los platos, con texturas derivadas de las fotos reales, sobre una mesa giratoria con la
+  bandera en el centro. `model3d` queda opcional en el schema por si se quiere intercambiar algún
+  plato por un `.glb`.
 - **Sin paleta bandera en la UI** y **sin modo cocina con checklists**.
 
 ## Créditos
@@ -192,9 +216,18 @@ móvil ignora `position` y usa el carrusel en anillo.
   Commons, con autoría y licencia en [CREDITS.md](./CREDITS.md) y en `/creditos`.
 - Fuentes: Fraunces e Inter vía Fontsource (SIL Open Font License).
 
-## Despliegue
+## Despliegue (GitHub Pages)
 
-El proyecto es 100 % estático (`npm run build` → `dist/`). Sirve tal cual en Cloudflare Pages,
-Netlify, Vercel o cualquier hosting estático. Al desplegar, define `site` en `astro.config.mjs` con
-el origen público para activar `canonical` y Open Graph (si se publica en un subdirectorio, ajusta
-también `base`). Sin `site`, esas etiquetas se omiten para no filtrar un origen local de build.
+Sitio publicado: **https://nodosapien.github.io/sabores-de-casa/**
+
+- `astro.config.mjs` define `site: 'https://nodosapien.github.io'` y `base: '/sabores-de-casa'`;
+  `src/lib/url.ts` (`withBase`) antepone ese prefijo a los enlaces internos, imágenes, favicon y
+  texturas de los modelos. Con eso funcionan `canonical`, Open Graph y las rutas bajo el
+  subdirectorio del proyecto.
+- `.github/workflows/deploy.yml` construye el sitio y lo publica en GitHub Pages en cada push a
+  `main` (o manualmente con `workflow_dispatch`). Requiere que Pages use **GitHub Actions** como
+  origen (Settings → Pages → Source: GitHub Actions; el repo ya está configurado así).
+- `public/.nojekyll` evita que Pages procese los archivos con Jekyll.
+- El proyecto es 100 % estático (`npm run build` → `dist/`), así que también se puede servir en
+  cualquier otro hosting estático; si se publica en la raíz de un dominio, quita `base` (o ajústalo)
+  en `astro.config.mjs` y actualiza `site`.

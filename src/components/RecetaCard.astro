@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../lib/url';
 
 interface Props {
   receta: CollectionEntry<'recetas'>;
@@ -13,10 +14,10 @@ const kindLabel = kind === 'bebida' ? 'Bebida' : 'Plato';
 ---
 
 <article class="recipe-card">
-  <a class="recipe-card__frame" href={`/recetas/${id}`} aria-label={`${title} — ${kindLabel.toLowerCase()} ${num}`}>
+  <a class="recipe-card__frame" href={withBase(`/recetas/${id}/`)} aria-label={`${title} — ${kindLabel.toLowerCase()} ${num}`}>
     <div class="recipe-card__img">
       <img
-        src={image}
+        src={withBase(image)}
         alt={`${title}`}
         width="900"
         height="1125"
@@ -30,7 +31,7 @@ const kindLabel = kind === 'bebida' ? 'Bebida' : 'Plato';
   <div class="recipe-card__meta">
     <span class="recipe-card__kind">{kindLabel} · {num}</span>
     <h3 class="recipe-card__title">
-      <a href={`/recetas/${id}`}>{title}</a>
+      <a href={withBase(`/recetas/${id}/`)}>{title}</a>
     </h3>
     <p class="recipe-card__tagline">{tagline}</p>
   </div>

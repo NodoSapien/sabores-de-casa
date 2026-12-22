@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { photoCreditsBySlug } from '../data/credits';
+import { withBase } from '../lib/url';
 
 const recetas = (await getCollection('recetas')).sort((a, b) => a.data.order - b.data.order);
 const credits = recetas.map((receta) => ({ receta, credit: photoCreditsBySlug[receta.id] }));
@@ -35,7 +36,7 @@ const credits = recetas.map((receta) => ({ receta, credit: photoCreditsBySlug[re
             <li class="credit">
               <img
                 class="credit__thumb"
-                src={receta.data.image}
+                src={withBase(receta.data.image)}
                 alt=""
                 width="84"
                 height="105"
@@ -44,7 +45,7 @@ const credits = recetas.map((receta) => ({ receta, credit: photoCreditsBySlug[re
               />
               <div>
                 <p class="credit__title">
-                  <a href={`/recetas/${receta.id}`}>{receta.data.title}</a>
+                  <a href={withBase(`/recetas/${receta.id}/`)}>{receta.data.title}</a>
                 </p>
                 <p class="credit__meta">
                   {
