@@ -10,16 +10,9 @@ note: "Cero equivalente en México."
 sourcing:
   - veName: "Harina P.A.N."
     mxEquivalent: "Harina P.A.N. (harina de maíz blanco precocida)"
-    whereToFind: "Walmart o Chedraui, pasillo de harinas; no sustituir por Maseca."
+    whereToFind: "Walmart o Chedraui; no sustituir por Maseca."
   - veName: "Queso blanco"
-    mxEquivalent: "Queso fresco o queso de hebra (Oaxaca) desmenuzado"
-    whereToFind: "Pasillo de lácteos o mercado; que sea blanco y salado."
-  - veName: "Mantequilla"
-    mxEquivalent: "Mantequilla sin sal"
-    whereToFind: "Pasillo de lácteos."
-  - veName: "Leche"
-    mxEquivalent: "Leche entera"
-    whereToFind: "Pasillo de lácteos."
+    mxEquivalent: "Queso fresco o queso de hebra (Oaxaca), rallado"
 ---
 
 Amasa Harina P.A.N. con agua y sal hasta que quede suave. Forma cilindros gruesos y hiérvelos en agua con sal 15–20 minutos hasta que floten. Sírvelos calientes en plato hondo, pícalos en trozos y agrega mantequilla, queso blanco rallado y un chorro de leche.

@@ -10,19 +10,8 @@ note: "Nada que ver con el *agua de horchata* ni el *arroz con leche*; queda con
 sourcing:
   - veName: "Espaguetis"
     mxEquivalent: "Espaguetis secos de trigo"
-    whereToFind: "Pasillo de pastas."
   - veName: "Canela"
-    mxEquivalent: "Canela en raja (para hervir) y canela en polvo (para servir)"
-    whereToFind: "Pasillo de especias."
-  - veName: "Leche fría"
-    mxEquivalent: "Leche entera"
-    whereToFind: "Pasillo de lácteos."
-  - veName: "Leche condensada"
-    mxEquivalent: "Leche condensada"
-    whereToFind: "Pasillo de enlatados."
-  - veName: "Vainilla"
-    mxEquivalent: "Extracto de vainilla"
-    whereToFind: "Pasillo de repostería."
+    mxEquivalent: "Canela en raja para hervir y en polvo para servir"
 ---
 
 Hierve espaguetis con una rama de canela hasta que queden pasados de cocción. Deja entibiar y licúa con leche fría, vainilla y leche condensada hasta que quede bien espesa. Sirve sobre hielo con canela en polvo y un chorro extra de leche condensada.

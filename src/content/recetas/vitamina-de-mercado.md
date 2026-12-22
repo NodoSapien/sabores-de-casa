@@ -10,19 +10,7 @@ note: "En México la auyama es *calabaza de Castilla*, solo que aquí se toma fr
 sourcing:
   - veName: "Auyama"
     mxEquivalent: "Calabaza de Castilla"
-    whereToFind: "Mercados y súper; en temporada se vende por trozos, busca la pulpa naranja y firme."
-  - veName: "Leche fría"
-    mxEquivalent: "Leche entera"
-    whereToFind: "Pasillo de lácteos."
-  - veName: "Zanahoria (opcional)"
-    mxEquivalent: "Zanahoria"
-    whereToFind: "Frutas y verduras."
-  - veName: "Azúcar o leche condensada"
-    mxEquivalent: "Azúcar estándar o leche condensada"
-    whereToFind: "Despensa o pasillo de enlatados."
-  - veName: "Vainilla y canela"
-    mxEquivalent: "Extracto de vainilla y canela molida"
-    whereToFind: "Pasillo de especias y repostería."
+    whereToFind: "En temporada se vende por trozos; busca la pulpa naranja y firme."
 ---
 
 Hierve auyama (y un poco de zanahoria si quieres) hasta que ablande y déjala enfriar. Mezcla con leche fría, azúcar o leche condensada, vainilla y canela; luego aplica el congelado y segundo batido.
