@@ -63,16 +63,28 @@ const total = String(recetas.length).padStart(2, '0');
                 <figcaption>
                   <span>
                     Foto: {credit.author} ·{' '}
-                    <a href={credit.source} target="_blank" rel="noopener noreferrer">
-                      {credit.file}
-                    </a>{' '}
+                    {
+                      credit.source ? (
+                        <a href={credit.source} target="_blank" rel="noopener noreferrer">
+                          {credit.file}
+                        </a>
+                      ) : (
+                        credit.file
+                      )
+                    }{' '}
                     ·{' '}
-                    <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer">
-                      {credit.license}
-                    </a>
+                    {
+                      credit.licenseUrl ? (
+                        <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer">
+                          {credit.license}
+                        </a>
+                      ) : (
+                        credit.license
+                      )
+                    }
                   </span>
                   <a href="/creditos">Créditos</a>
-                  <span class="polaroid__note">{credit.note}</span>
+                  {credit.note && <span class="polaroid__note">{credit.note}</span>}
                 </figcaption>
               )
             }

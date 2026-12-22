@@ -156,6 +156,10 @@ sourcing:
 Aquí va el texto de **Cómo se hace** en Markdown.
 ```
 
+La guía de ingredientes solo lista lo que cambia de nombre o necesita una pista útil (dónde se
+vende el piloncillo en cono, que la Harina P.A.N. está en Walmart o Chedraui, que no sirve Maseca,
+etc.); `whereToFind` es opcional y no se rellena con obviedades tipo «pasillo de lácteos».
+
 El schema está en `src/content.config.ts`. Las posiciones actuales colocan las 10 tarjetas en dos
 filas de 5 sobre la mesa: bebidas arriba (`y` ≈ 4.2, `z` ≈ −0.3 a −0.6) y platos abajo (`y` ≈ 2.0,
 `z` ≈ 0.3 a 0.6), con `x` de −4.11 a 2.61; la bandera ocupa el lado derecho de la mesa. La vista
@@ -167,7 +171,10 @@ móvil ignora `position` y usa el carrusel en anillo.
   `image`). Formato recomendado: WebP o JPG 900×1125 (4:5).
 - Al cambiar una foto, actualiza su crédito en `src/data/credits.ts` y `CREDITS.md` (o borra la
   entrada si la foto pasa a ser propia).
-- Las fotos actuales son de Wikimedia Commons; varias son ilustrativas. Ver [CREDITS.md](./CREDITS.md).
+- Origen de las fotos actuales: imágenes de referencia aportadas para el recetario (vitamina de
+  mercado, merengada de lechosa, bollos con leche y queso y arepitas dulces con anís), una foto
+  atribuida a [Bizcochos y Sancochos](https://www.bizcochosysancochos.com/2025/10/torta-auyama-venezolana.html)
+  para la torta de auyama, y fotos de Wikimedia Commons para el resto. Ver [CREDITS.md](./CREDITS.md).
 
 ## Decisiones tomadas del brief
 
@@ -180,8 +187,9 @@ móvil ignora `position` y usa el carrusel en anillo.
 
 ## Créditos
 
-- Recetas y dedicatoria: compartidas para este recetario personal.
-- Fotos: Wikimedia Commons, con autoría y licencia en [CREDITS.md](./CREDITS.md) y en `/creditos`.
+- Recetas y textos: compartidos para este recetario personal.
+- Fotos: imágenes aportadas como referencia, una foto de Bizcochos y Sancochos y fotos de Wikimedia
+  Commons, con autoría y licencia en [CREDITS.md](./CREDITS.md) y en `/creditos`.
 - Fuentes: Fraunces e Inter vía Fontsource (SIL Open Font License).
 
 ## Despliegue

@@ -4,9 +4,9 @@ export interface PhotoCredit {
   file: string;
   author: string;
   license: string;
-  licenseUrl: string;
-  source: string;
-  note: string;
+  licenseUrl?: string;
+  source?: string;
+  note?: string;
 }
 
 export const photoCredits: PhotoCredit[] = [
@@ -23,22 +23,18 @@ export const photoCredits: PhotoCredit[] = [
   {
     slug: 'vitamina-de-mercado',
     recipeTitle: 'Vitamina de mercado',
-    file: 'Pumpkin Milkshake 1.jpg',
-    author: '@joefoodie',
-    license: 'CC BY 2.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
-    source: 'https://commons.wikimedia.org/wiki/File:Pumpkin_Milkshake_1.jpg',
-    note: 'Foto ilustrativa de un batido de calabaza.',
+    file: 'Captura aportada para el recetario',
+    author: 'Autor del recetario',
+    license: 'Imagen aportada',
+    note: 'Recorte de una imagen de referencia aportada por el autor: vitamina de auyama cremosa en vaso plástico con pitillo.',
   },
   {
     slug: 'merengada-de-lechosa',
     recipeTitle: 'Merengada de lechosa',
-    file: 'Batido de papaya.jpg',
-    author: 'El Mono Español',
-    license: 'CC BY-SA 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-    source: 'https://commons.wikimedia.org/wiki/File:Batido_de_papaya.jpg',
-    note: 'Foto ilustrativa de un batido de papaya.',
+    file: 'Imagen aportada para el recetario',
+    author: 'Autor del recetario',
+    license: 'Imagen aportada',
+    note: 'Imagen de referencia aportada por el autor: merengada de papaya de color claro por la leche.',
   },
   {
     slug: 'papelon-con-limon',
@@ -63,22 +59,19 @@ export const photoCredits: PhotoCredit[] = [
   {
     slug: 'bollos-con-leche-y-queso',
     recipeTitle: 'Bollos con leche y queso',
-    file: 'Bollo de yuca.jpg',
-    author: 'Jdvillalobos',
-    license: 'CC BY 3.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
-    source: 'https://commons.wikimedia.org/wiki/File:Bollo_de_yuca.jpg',
-    note: 'Foto ilustrativa de bollos de yuca; la receta es de bollos de maíz con Harina P.A.N.',
+    file: 'Imagen aportada para el recetario',
+    author: 'Autor del recetario',
+    license: 'Imagen aportada',
+    note: 'Imagen de referencia aportada por el autor: bollos de maíz blancos con queso blanco rallado y mantequilla.',
   },
   {
     slug: 'torta-de-auyama',
     recipeTitle: 'Torta de auyama',
-    file: 'Pumpkin Crumb Cake.jpg',
-    author: 'slgckgc',
-    license: 'CC BY 2.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
-    source: 'https://commons.wikimedia.org/wiki/File:Pumpkin_Crumb_Cake.jpg',
-    note: 'Foto ilustrativa de un pastel de calabaza; la torta de auyama no lleva base ni crumble.',
+    file: 'torta-auyama-venezolana.JPG',
+    author: 'Bizcochos y Sancochos',
+    license: '© Bizcochos y Sancochos',
+    source: 'https://www.bizcochosysancochos.com/2025/10/torta-auyama-venezolana.html',
+    note: 'Foto de la receta publicada en Bizcochos y Sancochos (enlace aportado por el autor del recetario).',
   },
   {
     slug: 'tajadas-con-queso-blanco',
@@ -104,12 +97,10 @@ export const photoCredits: PhotoCredit[] = [
   {
     slug: 'arepitas-dulces-con-anis',
     recipeTitle: 'Arepitas dulces con anís',
-    file: 'Arepitas Food Macro.jpg',
-    author: 'Steven Depolo',
-    license: 'CC BY 2.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
-    source: 'https://commons.wikimedia.org/wiki/File:Arepitas_Food_Macro.jpg',
-    note: 'Foto ilustrativa de arepitas de maíz; la receta es dulce y con anís.',
+    file: 'Imagen aportada para el recetario',
+    author: 'Autor del recetario',
+    license: 'Imagen aportada',
+    note: 'Imagen de referencia aportada por el autor: arepa frita dulce, abierta y rellena de queso blanco rallado.',
   },
 ];
 

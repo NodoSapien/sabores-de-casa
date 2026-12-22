@@ -11,7 +11,7 @@ const credits = recetas.map((receta) => ({ receta, credit: photoCreditsBySlug[re
 
 <BaseLayout
   title="Créditos de fotos — Sabores de casa"
-  description="Autoría, licencia y origen de las fotos ilustrativas del recetario Sabores de casa."
+  description="Autoría, licencia y origen de las fotos del recetario Sabores de casa."
 >
   <SiteHeader current="credits" />
 
@@ -20,10 +20,11 @@ const credits = recetas.map((receta) => ({ receta, credit: photoCreditsBySlug[re
       <p class="eyebrow">Créditos</p>
       <h1>Las fotos y sus manos.</h1>
       <p>
-        Las fotos de este recetario vienen de Wikimedia Commons bajo licencias Creative Commons o
-        dominio público, recortadas en formato 4:5 para las tarjetas. Varias son ilustrativas: no
-        son el plato exacto de la receta y se indican como tales. Si las cambias por fotos propias,
-        actualiza también esta lista y <code>CREDITS.md</code>.
+        Este recetario mezcla fotos propias aportadas como referencia, una foto atribuida a
+        Bizcochos y Sancochos y varias imágenes de Wikimedia Commons bajo licencias Creative
+        Commons o dominio público, recortadas en formato 4:5. Algunas son ilustrativas y se
+        indican como tales. Si las cambias por fotos propias, actualiza también esta lista y
+        <code>CREDITS.md</code>.
       </p>
     </header>
 
@@ -46,21 +47,33 @@ const credits = recetas.map((receta) => ({ receta, credit: photoCreditsBySlug[re
                   <a href={`/recetas/${receta.id}`}>{receta.data.title}</a>
                 </p>
                 <p class="credit__meta">
-                  <a href={credit.source} target="_blank" rel="noopener noreferrer">
-                    {credit.file}
-                  </a>{' '}
+                  {
+                    credit.source ? (
+                      <a href={credit.source} target="_blank" rel="noopener noreferrer">
+                        {credit.file}
+                      </a>
+                    ) : (
+                      credit.file
+                    )
+                  }{' '}
                   · {credit.author}
                 </p>
                 {credit.note && <p class="credit__note">{credit.note}</p>}
               </div>
-              <a
-                class="credit__license"
-                href={credit.licenseUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {credit.license}
-              </a>
+              {
+                credit.licenseUrl ? (
+                  <a
+                    class="credit__license"
+                    href={credit.licenseUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {credit.license}
+                  </a>
+                ) : (
+                  <span class="credit__license">{credit.license}</span>
+                )
+              }
             </li>
           ) : null,
         )
