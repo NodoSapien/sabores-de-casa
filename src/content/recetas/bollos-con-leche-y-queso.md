@@ -15,4 +15,4 @@ sourcing:
     mxEquivalent: "Queso fresco o queso de hebra (Oaxaca), rallado"
 ---
 
-Amasa Harina P.A.N. con leche y sal hasta que quede suave. Forma cilindros gruesos y hiérvelos en agua con sal; a mitad de la cocción agrega al agua una leche ultra espesa (leche espesada con un poco de Harina P.A.N.). Cuécelos 15–20 minutos hasta que floten. Sírvelos calientes en plato hondo, pícalos en trozos y agrega mantequilla, queso blanco rallado y un chorro de leche.
+Amasa Harina P.A.N. con leche y sal hasta que quede suave. Forma cilindros gruesos y hiérvelos en agua con sal; a mitad de la cocción agrega al agua una leche ultra espesa (leche en polvo con poquita agua). Cuécelos 15–20 minutos hasta que floten. Sírvelos calientes en plato hondo, pícalos en trozos y agrega mantequilla, queso blanco rallado y un chorro de leche.
