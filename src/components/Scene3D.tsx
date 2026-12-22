@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows } from '@react-three/drei';
+import { navigate } from 'astro:transitions/client';
 import { CanvasTexture, MathUtils, SRGBColorSpace } from 'three';
 import type { Group, PerspectiveCamera } from 'three';
 import type { SceneItem } from '../types/scene';
@@ -193,8 +194,6 @@ function DesktopCards({
   onHover: (item: SceneItem | null) => void;
   onNavigate: (item: SceneItem) => void;
 }) {
-  const groupRef = useRef<Group>(null);
-
   const centerX = useMemo(
     () => items.reduce((sum, item) => sum + item.position[0], 0) / Math.max(items.length, 1),
     [items],
@@ -204,21 +203,15 @@ function DesktopCards({
     [items, centerX],
   );
 
-  useFrame(({ clock }) => {
-    if (!groupRef.current) return;
-    groupRef.current.position.y = reducedMotion ? 0 : Math.sin(clock.elapsedTime * 0.45) * 0.008;
-  });
-
   return (
-    <group ref={groupRef}>
-      {items.map((item, index) => (
+    <group>
+      {items.map((item) => (
         <PolaroidCard
           key={item.slug}
           item={item}
           position={item.position}
           rotation={[-0.05, -((item.position[0] - centerX) / spread) * 0.17, 0]}
           reducedMotion={reducedMotion}
-          floatPhase={index * 0.72}
           onHover={() => onHover(item)}
           onLeave={() => onHover(null)}
           onClick={() => onNavigate(item)}
@@ -312,17 +305,19 @@ function SceneContents({
       <Backdrop />
       <Table />
       <ContactShadows
+        key={mobile ? 'shadows-mobile' : 'shadows-desktop'}
         position={[0, 0.885, 0]}
         opacity={0.38}
         scale={10.5}
         blur={2.8}
         far={5}
         resolution={512}
+        frames={mobile ? Infinity : 1}
         color="#180d08"
       />
       {mobile ? (
         <>
-          <group position={[-0.34, 0.9, -1.25]} rotation={[0, -0.08, 0]} scale={1.04}>
+          <group position={[-1.08, 0.9, 0.2]} rotation={[0, -0.06, 0]} scale={1.14}>
             <Flag3D reducedMotion={reducedMotion} />
           </group>
           <Suspense fallback={null}>
@@ -338,7 +333,7 @@ function SceneContents({
         </>
       ) : (
         <group scale={desktopScale}>
-          <group position={[4.0, 0.9, -1.0]} rotation={[0, -0.22, 0]} scale={0.95}>
+          <group position={[3.86, 0.9, -1.0]} rotation={[0, -0.22, 0]} scale={0.78}>
             <Flag3D reducedMotion={reducedMotion} />
           </group>
           <Suspense fallback={null}>
@@ -390,9 +385,7 @@ export default function Scene3D({ items }: Scene3DProps) {
   }, [items.length, mobile]);
 
   const navigateTo = useCallback((item: SceneItem) => {
-    import('astro:transitions/client').then(({ navigate }) => {
-      void navigate(`/recetas/${item.slug}`);
-    });
+    void navigate(`/recetas/${item.slug}`);
   }, []);
 
   const setHovered = useCallback((item: SceneItem | null) => {
@@ -498,15 +491,7 @@ export default function Scene3D({ items }: Scene3DProps) {
             <button type="button" aria-label="Receta anterior" onClick={previous}>
               ‹
             </button>
-            <a
-              href={`/recetas/${activeItem.slug}`}
-              onClick={(event) => {
-                event.preventDefault();
-                navigateTo(activeItem);
-              }}
-            >
-              Leer la receta →
-            </a>
+            <a href={`/recetas/${activeItem.slug}`}>Leer la receta →</a>
             <button type="button" aria-label="Siguiente receta" onClick={next}>
               ›
             </button>

@@ -8,7 +8,6 @@ type PolaroidCardProps = {
   position: [number, number, number];
   rotation: [number, number, number];
   reducedMotion?: boolean;
-  floatPhase?: number;
   active?: boolean;
   onClick?: () => void;
   onHover?: () => void;
@@ -158,7 +157,6 @@ export function PolaroidCard({
   position,
   rotation,
   reducedMotion = false,
-  floatPhase = 0,
   active = false,
   onClick,
   onHover,
@@ -170,21 +168,19 @@ export function PolaroidCard({
   const [isHovered, setIsHovered] = useState(false);
   const baseY = position[1];
 
-  useFrame(({ clock }, delta) => {
+  useFrame((_, delta) => {
     const group = groupRef.current;
     if (!group) return;
-    const hoverScale = active ? 1.05 : isHovered ? 1.06 : 1;
-    const float = reducedMotion ? 0 : Math.sin(clock.elapsedTime * 0.7 + floatPhase) * 0.024;
-    const hoverLift = active ? 0.08 : isHovered ? 0.07 : 0;
+    const targetScale = active ? 1.04 : isHovered ? 1.045 : 1;
+    const targetY = baseY + (active ? 0.06 : isHovered ? 0.055 : 0);
     if (reducedMotion) {
-      group.scale.setScalar(hoverScale);
-      group.position.y = baseY + hoverLift;
+      group.scale.setScalar(targetScale);
+      group.position.y = targetY;
       return;
     }
-    group.scale.x = MathUtils.damp(group.scale.x, hoverScale, 7, delta);
-    group.scale.y = MathUtils.damp(group.scale.y, hoverScale, 7, delta);
-    group.scale.z = MathUtils.damp(group.scale.z, hoverScale, 7, delta);
-    group.position.y = MathUtils.damp(group.position.y, baseY + float + hoverLift, 5, delta);
+    const scale = MathUtils.damp(group.scale.x, targetScale, 9, delta);
+    group.scale.setScalar(scale);
+    group.position.y = MathUtils.damp(group.position.y, targetY, 9, delta);
   });
 
   return (

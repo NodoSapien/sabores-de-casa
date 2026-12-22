@@ -10,8 +10,8 @@
   --paper-deep: #ead9c1;
   --ink: #24170f;
   --ink-soft: #5a4434;
-  --ink-mute: #8b7461;
-  --terracotta: #b94d27;
+  --ink-mute: #6d5846;
+  --terracotta: #a8431f;
   --terracotta-deep: #933a1c;
   --honey: #cf9a45;
   --sage: #6c7654;
@@ -238,6 +238,7 @@ html.intro-seen .intro-gate {
   padding-block: 2rem 2.75rem;
   color: var(--ink-mute);
   font-size: 0.82rem;
+  text-wrap: pretty;
 }
 
 .site-footer__inner {
@@ -350,9 +351,9 @@ html.intro-seen .intro-gate {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   letter-spacing: 0.03em;
-  color: rgba(251, 245, 234, 0.58);
+  color: rgba(251, 245, 234, 0.78);
   pointer-events: none;
 }
 
@@ -491,9 +492,9 @@ html.intro-seen .intro-gate {
 }
 
 .recipe-card__kind {
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 650;
-  letter-spacing: 0.17em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--terracotta);
 }
@@ -508,7 +509,7 @@ html.intro-seen .intro-gate {
 }
 
 .recipe-card__tagline {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   line-height: 1.5;
   color: var(--ink-mute);
 }
@@ -611,7 +612,7 @@ html.intro-seen .intro-gate {
   justify-content: space-between;
   gap: 0.25rem 0.75rem;
   margin-top: 0.8rem;
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   line-height: 1.45;
   color: var(--ink-mute);
 }
@@ -831,7 +832,7 @@ html.intro-seen .intro-gate {
 }
 
 .pager-link__label {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 650;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -935,7 +936,7 @@ html.intro-seen .intro-gate {
   padding: 0.3rem 0.65rem;
   border: 1px solid var(--line);
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   white-space: nowrap;

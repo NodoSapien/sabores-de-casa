@@ -40,7 +40,7 @@
 
 .scene3d-overline {
   color: #e79a6f;
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.15em;
   line-height: 1.2;
@@ -94,8 +94,8 @@
 }
 
 .scene3d-hint {
-  color: rgba(251, 245, 234, 0.53);
-  font-size: 0.64rem;
+  color: rgba(251, 245, 234, 0.78);
+  font-size: 0.75rem;
   letter-spacing: 0.035em;
 }
 
